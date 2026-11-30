@@ -348,7 +348,10 @@ cat > /etc/logrotate.d/crawl <<'EOF'
     create 0640 www-data adm
     sharedscripts
     postrotate
-        invoke-rc.d nginx rotate >/dev/null 2>&1 || nginx -s reopen
+        # Make nginx write to the new, empty files. On n01, "invoke-rc.d nginx rotate" (USR1)
+        # left nginx writing into the rotated file (seen 2026-11-27 and 2026-11-29); a reload
+        # reopens all log files reliably.
+        systemctl reload nginx >/dev/null 2>&1 || nginx -s reopen
     endscript
 }
 EOF
